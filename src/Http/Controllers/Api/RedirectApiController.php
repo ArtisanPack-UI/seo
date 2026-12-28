@@ -17,6 +17,7 @@ declare( strict_types=1 );
 
 namespace ArtisanPackUI\SEO\Http\Controllers\Api;
 
+use ArtisanPackUI\SEO\Http\Middleware\AuthorizeRedirectManagement;
 use ArtisanPackUI\SEO\Http\Requests\Api\BulkRedirectRequest;
 use ArtisanPackUI\SEO\Http\Requests\Api\StoreRedirectRequest;
 use ArtisanPackUI\SEO\Http\Requests\Api\TestRedirectRequest;
@@ -53,6 +54,8 @@ class RedirectApiController extends Controller
 	public function __construct(
 		protected RedirectService $redirectService,
 	) {
+		// Registered here, not on the route, so a route cache built before 1.9.1 can't skip it.
+		$this->middleware( AuthorizeRedirectManagement::class );
 	}
 
 	/**
@@ -248,10 +251,12 @@ class RedirectApiController extends Controller
 			] );
 		}
 
+		$destination = $redirect->getResolvedDestination( $url );
+
 		return response()->json( [
 			'data' => [
 				'redirect'    => new RedirectResource( $redirect ),
-				'destination' => $redirect->getResolvedDestination( $url ),
+				'destination' => $redirect->isSafeDestination( $destination ) ? $destination : null,
 			],
 		] );
 	}

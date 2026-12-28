@@ -56,6 +56,7 @@ Welcome to the documentation for **ArtisanPack UI SEO**, a comprehensive Laravel
   - [OG Image Generator](Advanced-Og-Image)
 
 - **Upgrade Guides**
+  - [Upgrading to 1.9.1](Upgrade-1.9.1)
   - [Upgrading to 1.9.0](Upgrade-1.9.0)
   - [Upgrading to 1.7.0](Upgrade-1.7.0)
   - [Upgrading to 1.5.0](Upgrade-1.5.0)

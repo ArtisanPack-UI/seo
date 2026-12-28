@@ -24,6 +24,7 @@ beforeEach( function (): void {
 	config( [ 'seo.redirects.cache_enabled' => false ] );
 
 	$this->withoutMiddleware( Illuminate\Auth\Middleware\Authenticate::class );
+	Illuminate\Support\Facades\Gate::before( fn ( $user = null ): bool => true );
 } );
 
 describe( 'GET /api/seo/redirects', function (): void {

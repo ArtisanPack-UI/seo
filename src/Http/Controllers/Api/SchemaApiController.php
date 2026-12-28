@@ -25,6 +25,7 @@ use ArtisanPackUI\SEO\Services\SeoService;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Gate;
 use Throwable;
 
 /**
@@ -94,6 +95,8 @@ class SchemaApiController extends Controller
 			], 404 );
 		}
 
+		Gate::authorize( 'view', $model );
+
 		$seoMeta = $this->seoService->getSeoMeta( $model );
 
 		$generated = null;
@@ -130,6 +133,8 @@ class SchemaApiController extends Controller
 				'message' => __( 'Model not found.' ),
 			], 404 );
 		}
+
+		Gate::authorize( 'update', $model );
 
 		$seoMeta = $this->seoService->updateSeoMeta( $model, $request->validated() );
 

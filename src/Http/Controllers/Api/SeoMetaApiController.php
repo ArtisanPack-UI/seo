@@ -23,6 +23,7 @@ use ArtisanPackUI\SEO\Services\SeoService;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * SeoMetaApiController class.
@@ -68,6 +69,8 @@ class SeoMetaApiController extends Controller
 			], 404 );
 		}
 
+		Gate::authorize( 'view', $model );
+
 		$seoMeta = $this->seoService->getSeoMeta( $model );
 
 		if ( null === $seoMeta ) {
@@ -100,6 +103,8 @@ class SeoMetaApiController extends Controller
 			], 404 );
 		}
 
+		Gate::authorize( 'update', $model );
+
 		$seoMeta = $this->seoService->updateSeoMeta( $model, $request->validated() );
 
 		return new SeoMetaResource( $seoMeta );
@@ -124,6 +129,8 @@ class SeoMetaApiController extends Controller
 				'message' => __( 'Model not found.' ),
 			], 404 );
 		}
+
+		Gate::authorize( 'view', $model );
 
 		$allData = $this->seoService->getAll( $model );
 

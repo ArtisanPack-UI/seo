@@ -24,6 +24,7 @@ use ArtisanPackUI\SEO\Support\SeoMetaResolver;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * AnalysisApiController class.
@@ -71,6 +72,8 @@ class AnalysisApiController extends Controller
 			], 404 );
 		}
 
+		Gate::authorize( 'update', $model );
+
 		$result = $this->analysisService->analyze(
 			$model,
 			$request->validated( 'focus_keyword' ),
@@ -101,6 +104,8 @@ class AnalysisApiController extends Controller
 				'message' => __( 'Model not found.' ),
 			], 404 );
 		}
+
+		Gate::authorize( 'view', $model );
 
 		$seoMeta = SeoMetaResolver::resolve( $model );
 
