@@ -128,6 +128,16 @@ Redirect::create([
 // /about → /about-us
 ```
 
+### Captured Parts and Hosts
+
+Captured parts come from the visitor's URL, so they can't choose the host:
+
+- A destination without a host, such as `/$1`, always stays on your site.
+- A destination with a host, such as `https://new.example/$1`, always keeps that host.
+- A placeholder in the host can only fill subdomain labels in front of a fixed domain, as in `https://$1.example.com/`.
+
+When a captured part would change the host, the redirect is skipped and the request continues.
+
 ## HTTP Status Codes
 
 | Code | Type | Use Case |

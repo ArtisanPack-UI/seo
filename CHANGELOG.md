@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **SEO API endpoints now check permissions.** Endpoints under `/api/seo`
+  other than the AI ones only checked that a user was signed in. Redirect
+  endpoints now require the ability named in
+  `seo.redirects.authorization_ability` (`manage-redirects` by default).
+  Meta, schema and analysis endpoints now ask the record's own policy for
+  `view` or `update`. Missing abilities and policies are denied, so apps that
+  use the API or the React and Vue admin components need to define them. See
+  the 1.9.1 upgrade guide.
+- **Captured URL parts can't change a redirect's host.** In wildcard and regex
+  rules, a crafted URL could send visitors to another site. Rules without a
+  host now always stay on the site, and rules with a host always keep it. The
+  redirect is skipped when a captured part would change the host.
+
+### Added
+
+- `Redirect::isSafeDestination()` checks a resolved destination against the
+  host in the rule. The `POST /api/seo/redirects/test` endpoint returns `null`
+  as `destination` when it fails.
+
 ## [1.9.0] - 2026-10-30
 
 ### Added

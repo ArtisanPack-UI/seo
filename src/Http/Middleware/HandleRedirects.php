@@ -174,6 +174,11 @@ class HandleRedirects
 		// Get the resolved destination
 		$destination = $redirect->getResolvedDestination( $request->path() );
 
+		// A captured part of the URL must not change the host of the rule
+		if ( ! $redirect->isSafeDestination( $destination ) ) {
+			return $next( $request );
+		}
+
 		// Detect and prevent redirect loops
 		if ( $this->wouldCreateLoop( $destination, $request ) ) {
 			// Log the loop and let the request continue without redirecting

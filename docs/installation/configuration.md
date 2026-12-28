@@ -247,7 +247,7 @@ See [llms.txt](Advanced-Llms-Txt) for `seo.llms_txt`.
 | `track_hits` | Track redirect hit statistics |
 | `max_chain_depth` | Maximum redirect chain depth |
 | `authorization_enabled` | Require an ability in the Redirect Manager |
-| `authorization_ability` | The gate ability to check |
+| `authorization_ability` | The gate ability to check. The redirect API always requires it, even when `authorization_enabled` is `false` |
 
 ## SEO Analysis Settings
 

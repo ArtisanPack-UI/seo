@@ -248,10 +248,12 @@ class RedirectApiController extends Controller
 			] );
 		}
 
+		$destination = $redirect->getResolvedDestination( $url );
+
 		return response()->json( [
 			'data' => [
 				'redirect'    => new RedirectResource( $redirect ),
-				'destination' => $redirect->getResolvedDestination( $url ),
+				'destination' => $redirect->isSafeDestination( $destination ) ? $destination : null,
 			],
 		] );
 	}

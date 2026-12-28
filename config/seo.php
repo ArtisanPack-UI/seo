@@ -430,8 +430,9 @@ return [
 		| Authorization Settings
 		|--------------------------------------------------------------------------
 		|
-		| Configure authorization for the RedirectManager Livewire component.
-		| Set 'authorization_enabled' to true and define the gate/ability name.
+		| The redirect API always requires 'authorization_ability'. Set
+		| 'authorization_enabled' to true to require it in the RedirectManager
+		| Livewire component too, and define the gate/ability name.
 		|
 		| Example setup in AuthServiceProvider:
 		| Gate::define('manage-redirects', fn ($user) => $user->isAdmin());

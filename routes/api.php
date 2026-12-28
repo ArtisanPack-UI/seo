@@ -18,6 +18,7 @@ use ArtisanPackUI\SEO\Http\Controllers\Api\AnalysisApiController;
 use ArtisanPackUI\SEO\Http\Controllers\Api\RedirectApiController;
 use ArtisanPackUI\SEO\Http\Controllers\Api\SchemaApiController;
 use ArtisanPackUI\SEO\Http\Controllers\Api\SeoMetaApiController;
+use ArtisanPackUI\SEO\Http\Middleware\AuthorizeRedirectManagement;
 use ArtisanPackUI\SEO\Providers\SEOServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -66,7 +67,7 @@ if ( true === config( 'seo.api.enabled', true ) ) {
 			} );
 
 			// Redirect endpoints
-			Route::prefix( 'redirects' )->group( function (): void {
+			Route::prefix( 'redirects' )->middleware( AuthorizeRedirectManagement::class )->group( function (): void {
 				Route::get( '/', [ RedirectApiController::class, 'index' ] )
 					->name( 'seo.api.redirects.index' );
 

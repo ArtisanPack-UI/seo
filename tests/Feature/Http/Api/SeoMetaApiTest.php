@@ -61,6 +61,7 @@ beforeEach( function (): void {
 	] );
 
 	$this->withoutMiddleware( Illuminate\Auth\Middleware\Authenticate::class );
+	Illuminate\Support\Facades\Gate::before( fn ( $user = null ): bool => true );
 } );
 
 afterEach( function (): void {

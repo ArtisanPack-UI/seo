@@ -236,6 +236,17 @@ The frontend components communicate with the SEO package via its REST API endpoi
 
 ### API Endpoints Used
 
+Signing in isn't enough to use these endpoints. Define the abilities they check:
+
+| Endpoints | Check |
+|---|---|
+| `redirects` | The ability in `seo.redirects.authorization_ability` (`manage-redirects`) |
+| `GET` on `meta`, `schema/{type}/{id}` and `analysis` | `view` on the record's policy |
+| `PUT` on `meta` and `schema`, and `POST analysis/analyze` | `update` on the record's policy |
+| `ai` | `seo.ai.use` |
+
+A missing ability or policy returns a `403`.
+
 | Endpoint | Used By |
 |----------|---------|
 | `GET /api/seo/meta/{type}/{id}` | `useSeoMeta`, `SeoMetaEditor` |

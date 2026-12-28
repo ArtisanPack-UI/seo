@@ -217,7 +217,7 @@ class CustomRedirectManager extends BaseRedirectManager
 
 ## Security
 
-The component respects authorization:
+The component checks an ability when `seo.redirects.authorization_enabled` is `true`. It's `false` by default, so turn it on or protect the page that shows the component. The redirect API always checks the ability.
 
 ```php
 // In AuthServiceProvider or Policy

@@ -445,14 +445,61 @@ class Redirect extends Model
 		$path = $this->normalizePath( $path );
 
 		if ( self::MATCH_REGEX === $this->match_type ) {
-			return $this->resolveRegexDestination( $path );
+			return $this->keepOnSite( $this->resolveRegexDestination( $path ) );
 		}
 
 		if ( self::MATCH_WILDCARD === $this->match_type ) {
-			return $this->resolveWildcardDestination( $path );
+			return $this->keepOnSite( $this->resolveWildcardDestination( $path ) );
 		}
 
 		return $this->to_path;
+	}
+
+	/**
+	 * Check that a resolved destination stays on the host the rule names.
+	 *
+	 * Captured groups come from the visitor's URL. In a rule that points at
+	 * another host, they could otherwise change that host. A placeholder in
+	 * the host may only fill whole subdomain labels in front of a fixed domain.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param  string  $destination  The value from {@see getResolvedDestination()}.
+	 *
+	 * @return bool
+	 */
+	public function isSafeDestination( string $destination ): bool
+	{
+		if ( self::MATCH_EXACT === $this->match_type || ! $this->pointsToHost() ) {
+			return true;
+		}
+
+		$template = $this->splitHost( $this->to_path );
+		$resolved = $this->splitHost( $destination );
+
+		if ( null === $template || null === $resolved || $template['scheme'] !== $resolved['scheme'] ) {
+			return false;
+		}
+
+		$placeholder = self::MATCH_WILDCARD === $this->match_type ? '\*' : '\$\d+';
+
+		// A placeholder right after the host has to start the path or query.
+		$host   = (string) preg_replace( '/(?:' . $placeholder . ')+$/', '', $template['host'] );
+		$labels = preg_split( '/(?:' . $placeholder . ')/', $host );
+
+		if ( false === $labels || '' === $host ) {
+			return false;
+		}
+
+		$fixedEnd = (string) end( $labels );
+
+		if ( count( $labels ) > 1 && 1 !== preg_match( '/^\.[^.]+\.[^.]+/', $fixedEnd ) ) {
+			return false;
+		}
+
+		$pattern = implode( '[a-z0-9-]+', array_map( fn ( string $label ): string => preg_quote( $label, '#' ), $labels ) );
+
+		return 1 === preg_match( '#^' . $pattern . '$#iD', $resolved['host'] );
 	}
 
 	/**
@@ -523,6 +570,66 @@ class Redirect extends Model
 		$path = '/' . ltrim( $path, '/' );
 
 		return rtrim( $path, '/' ) ?: '/';
+	}
+
+	/**
+	 * Check if the rule was saved with a host in its destination.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @return bool
+	 */
+	protected function pointsToHost(): bool
+	{
+		return 1 === preg_match( '#^(?:https?:)?//#i', $this->to_path );
+	}
+
+	/**
+	 * Keep the destination of a rule without a host on this site.
+	 *
+	 * Browsers read a leading `//` or `/\` as the start of another host, and
+	 * drop control characters before reading it. A captured group could
+	 * otherwise turn `/old/*` to `/*` into a redirect to any site.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param  string  $destination  The destination with captured groups filled in.
+	 *
+	 * @return string
+	 */
+	protected function keepOnSite( string $destination ): string
+	{
+		$destination = (string) preg_replace( '/[\x00-\x1F\x7F]/', '', $destination );
+
+		if ( $this->pointsToHost() ) {
+			return $destination;
+		}
+
+		return '/' . ltrim( $destination, '/\\ ' );
+	}
+
+	/**
+	 * Split a URL into its scheme and everything up to the path.
+	 *
+	 * The host part keeps any user name and port, so neither can be added
+	 * by a captured group.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param  string  $url  The URL to split.
+	 *
+	 * @return array{scheme: string, host: string}|null
+	 */
+	protected function splitHost( string $url ): ?array
+	{
+		if ( 1 !== preg_match( '#^(https?:)?//([^/?\#\\\\]*)#i', $url, $matches ) ) {
+			return null;
+		}
+
+		return [
+			'scheme' => strtolower( $matches[1] ),
+			'host'   => $matches[2],
+		];
 	}
 
 	/**
