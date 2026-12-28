@@ -460,7 +460,8 @@ class Redirect extends Model
 	 *
 	 * Captured groups come from the visitor's URL. In a rule that points at
 	 * another host, they could otherwise change that host. A placeholder in
-	 * the host may only fill whole subdomain labels in front of a fixed domain.
+	 * the host may only fill whole subdomain labels in front of a fixed domain
+	 * name. A numeric ending is refused, because it would form an IP address.
 	 *
 	 * @since 1.9.1
 	 *
@@ -493,7 +494,7 @@ class Redirect extends Model
 
 		$fixedEnd = (string) end( $labels );
 
-		if ( count( $labels ) > 1 && 1 !== preg_match( '/^\.[^.]+\.[^.]+/', $fixedEnd ) ) {
+		if ( count( $labels ) > 1 && 1 !== preg_match( '/^(?:\.[a-z0-9-]+)+\.[a-z][a-z0-9-]*(?::\d+)?$/iD', $fixedEnd ) ) {
 			return false;
 		}
 

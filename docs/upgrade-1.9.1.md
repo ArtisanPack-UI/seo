@@ -9,7 +9,7 @@ This is a security release. Upgrade as soon as you can.
 ## Summary
 
 - **Security**: SEO API endpoints check permissions, not only that a user is signed in.
-- **Security**: Captured parts of a URL can't change the host of a redirect.
+- **Security**: Captured parts of a URL can't send visitors to another site. A placeholder in a redirect's host can only fill subdomain labels in front of a fixed domain name.
 
 ## Upgrade Steps
 
@@ -64,7 +64,16 @@ SEO data can describe unpublished records, so check that `view` is right for dra
 ],
 ```
 
-### 5. Check your redirects
+### 5. Rebuild your caches
+
+If you cache config or routes, rebuild them after changing the settings. A setting such as `seo.api.enabled` has no effect until you do.
+
+```bash
+php artisan config:cache
+php artisan route:cache
+```
+
+### 6. Check your redirects
 
 If your site allowed open registration, look through your redirects and SEO settings for changes you didn't make.
 

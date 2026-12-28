@@ -61,6 +61,10 @@ it( 'keeps rules with a host on that host', function ( string $type, string $fro
 	'subdomain'                      => [ 'regex', '^/s/([a-z]+)/(.*)$', 'https://$1.new.example/$2', '/s/shop/x', true ],
 	'subdomain, own host'            => [ 'regex', '^/s/(.*)$', 'https://$1.new.example/', '/s/evil.example/x', false ],
 	'whole host'                     => [ 'wildcard', '/go/*', 'https://*', '/go/evil.example', false ],
+	'subdomain, port kept'           => [ 'regex', '^/s/([a-z]+)$', 'https://$1.new.example:8443/', '/s/shop', true ],
+	'short IP address'               => [ 'regex', '^/s/(.*)$', 'https://$1.0.1/', '/s/127', false ],
+	'hexadecimal IP address'         => [ 'regex', '^/s/(.*)$', 'https://$1.0.0x1/', '/s/127', false ],
+	'fixed IP address'               => [ 'regex', '^/s/(.*)$', 'https://10.0.0.1/$1', '/s/page', true ],
 	'whole host, one fixed label'    => [ 'wildcard', '/go/*', 'https://*.com/', '/go/evil', false ],
 ] );
 

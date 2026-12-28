@@ -13,6 +13,7 @@
 
 declare( strict_types=1 );
 
+use ArtisanPackUI\SEO\Http\Controllers\Api\RedirectApiController;
 use ArtisanPackUI\SEO\Models\Redirect;
 use ArtisanPackUI\SEO\Traits\HasSeo;
 use Illuminate\Database\Eloquent\Model;
@@ -121,6 +122,12 @@ it( 'allows redirect endpoints with the ability', function ( string $method, str
 
 	$this->json( $method, '/api/seo/redirects' . $path, $data )->assertSuccessful();
 } )->with( 'redirect endpoints' );
+
+it( 'checks the ability on routes cached before 1.9.1', function (): void {
+	Route::get( '/stale-redirects', [ RedirectApiController::class, 'index' ] );
+
+	$this->getJson( '/stale-redirects' )->assertForbidden();
+} );
 
 it( 'uses the configured redirect ability', function (): void {
 	config( [ 'seo.redirects.authorization_ability' => 'edit-site' ] );

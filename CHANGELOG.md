@@ -21,8 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the 1.9.1 upgrade guide.
 - **Captured URL parts can't change a redirect's host.** In wildcard and regex
   rules, a crafted URL could send visitors to another site. Rules without a
-  host now always stay on the site, and rules with a host always keep it. The
-  redirect is skipped when a captured part would change the host.
+  host now always stay on the site, and rules with a host stay on it. A
+  placeholder in the host can only fill subdomain labels in front of a fixed
+  domain name. Otherwise the redirect is skipped.
 
 ### Added
 
